@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI DevSecOps Incident Platform</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: white;
+            margin: 0;
+            padding: 35px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #60a5fa;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+        }
+
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            height: 130px;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 15px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 12px 22px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #334155;
+            border-radius: 8px;
+            white-space: pre-wrap;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI DevSecOps Incident Platform</h1>
+
+    <p class="subtitle">
+        Cloud-native incident monitoring and analysis dashboard
+    </p>
+
+    <div class="card">
+
+        <h2>Production Incident Analysis</h2>
+
+        <p>Enter an application incident description:</p>
+
+        <textarea id="incident"
+            placeholder="Example: Payment service pod is experiencing high CPU utilization..."></textarea>
+
+        <button onclick="analyzeIncident()">
+            Analyze Incident
+        </button>
+
+        <div id="result">
+            Incident analysis results will appear here.
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+async function analyzeIncident() {
+
+    const description =
+        document.getElementById("incident").value.trim();
+
+    const result =
+        document.getElementById("result");
+
+    if (!description) {
+        result.innerText = "Please enter an incident description.";
+        return;
+    }
+
+    result.innerText = "Submitting incident...";
+
+    try {
+
+        const response = await fetch("/incidents/analyze", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                description: description
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Request failed");
+        }
+
+        result.innerText =
+            "Status: " + data.status +
+            "\nIncident: " + data.incident +
+            "\nAnalysis: " + data.analysis +
+            "\nTimestamp: " + data.timestamp;
+
+    } catch (error) {
+
+        result.innerText = "Error: " + error.message;
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
