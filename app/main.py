@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from datetime import datetime, timezone
 from fastapi.responses import FileResponse
 from pathlib import Path
+from app.diagnostics import analyze_incident
 
 class IncidentRequest(BaseModel):
     description: str
@@ -34,13 +35,15 @@ def health_check():
 
 
 @app.post("/incidents/analyze")
-def analyze_incident(incident: IncidentRequest):
+def analyze_incident_endpoint(incident: IncidentRequest):
 
     description = incident.description
 
+    diagnosis = analyze_incident(description)
+
     return {
         "incident": description,
-        "status": "received",
-        "analysis": "Incident received. Diagnostic analysis will be performed.",
+        "status": "analyzed",
+        "analysis": diagnosis,
         "timestamp": datetime.now(timezone.utc).isoformat()
     }
